@@ -1,0 +1,26 @@
+{
+  "name": "Что приготовить? — умный помощник",
+  "short_name": "Готовим!",
+  "description": "3 рецепта из фото и пары слов: дома из того, что есть, в магазине — с чек-листом, что докупить.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF7EA",
+  "theme_color": "#FF5A2D",
+  "icons": [
+    {
+      "src": "/images/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
