@@ -9,6 +9,7 @@ import {
   ChevronDown,
   CircleHelp,
   Home as HomeIcon,
+  Heart,
   Image as ImageIcon,
   Info,
   Keyboard,
@@ -460,6 +461,28 @@ export default function HomePage() {
       document.getElementById("install-hint")?.scrollIntoView({ behavior: "smooth" });
     }
   };
+  const [favorites, setFavorites] = useState<Recipe[]>([]);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("chef_favorite_recipes");
+      if (saved) setFavorites(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  const toggleFavorite = (recipe: Recipe) => {
+    setFavorites((prev) => {
+      const exists = prev.some((item) => item.title === recipe.title);
+      const updated = exists
+        ? prev.filter((item) => item.title !== recipe.title)
+        : [{ ...recipe, id: recipe.id || String(Date.now()) }, ...prev];
+      try {
+        localStorage.setItem("chef_favorite_recipes", JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
 
   return (
     <div className="min-h-dvh">
@@ -481,7 +504,17 @@ export default function HomePage() {
                 {isHome ? "Из того, что уже есть дома" : "Докупить к выбранному продукту"}
               </p>
             </div>
-                     {!isInstalled && (
+           <button
+            type="button"
+            onClick={() => setFavoritesOpen(true)}
+            aria-label="Избранные рецепты"
+            className="relative flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2.5 text-[11px] font-bold text-stone-700 shadow-sm active:scale-95"
+          >
+            <Heart className={`h-3.5 w-3.5 ${favorites.length > 0 ? "fill-rose-500 text-rose-500" : "text-stone-400"}`} />
+            {favorites.length > 0 && <span>{favorites.length}</span>}
+          </button>
+
+            {!isInstalled && (
             <button
               type="button"
               onClick={handleInstallClick}
@@ -870,6 +903,8 @@ export default function HomePage() {
                     const isHomeExtra = isHome && idx === 2;
                     const boughtCount = r.buyList.filter((item) => checkedBuy[`${r.id}:${item}`]).length;
                     const allBought = r.buyList.length > 0 && boughtCount === r.buyList.length;
+                    const isFav = favorites.some((item) => item.title === r.title);
+
                     return (
                       <article
                         key={`${r.id}-${idx}`}
@@ -882,6 +917,19 @@ export default function HomePage() {
                           <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[13px] font-extrabold text-stone-800 shadow-sm">
                             {r.tag}
                           </span>
+                      <button
+                      type="button"
+                      onClick={() => toggleFavorite(r)}
+                      aria-label="В избранное"
+                      className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/95 shadow-sm transition active:scale-90"
+                    >
+                      <Heart
+                        className={`h-4.5 w-4.5 transition-colors ${
+                          isFav ? "fill-rose-500 text-rose-500" : "text-stone-500"
+                        }`}
+                      />
+                    </button>
+
                           <span className="absolute bottom-3 left-4 flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur">
                             <Timer className="h-3.5 w-3.5" /> {r.timeMinutes} мин · {r.difficulty}
                           </span>
@@ -1223,5 +1271,92 @@ export default function HomePage() {
         </div>
       </div>
     </div>
+          {favoritesOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#FFF7EA]">
+          <div className="mx-auto flex w-full max-w-[430px] items-center justify-between border-b border-stone-200/70 bg-white/90 px-4 py-3.5 backdrop-blur">
+            <div className="flex items-center gap-2">
+              <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />
+              <h2 className="text-[17px] font-extrabold text-stone-900">
+                Любимые рецепты ({favorites.length})
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFavoritesOpen(false)}
+              className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-600 active:scale-95"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="mx-auto w-full max-w-[430px] flex-1 space-y-4 overflow-y-auto px-4 py-5">
+            {favorites.length === 0 ? (
+              <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
+                <Heart className="mx-auto mb-3 h-10 w-10 text-stone-300" />
+                <p className="text-[15px] font-bold text-stone-800">Пока пусто</p>
+                <p className="mt-1 text-[13px] text-stone-500">
+                  Нажимайте на сердечко в карточке любого блюда, чтобы сохранить рецепт навсегда.
+                </p>
+              </div>
+            ) : (
+              favorites.map((fav, fIdx) => (
+                <article
+                  key={`${fav.id}-${fIdx}`}
+                  className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="inline-block rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-600">
+                        {fav.tag} • {fav.timeMinutes} мин
+                      </span>
+                      <h3 className="mt-1.5 text-[18px] font-extrabold text-stone-900">
+                        {fav.title}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(fav)}
+                      title="Удалить из избранного"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-500 active:scale-90"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {fav.description && (
+                    <p className="mt-1.5 text-[14px] text-stone-600">{fav.description}</p>
+                  )}
+
+                  {(fav.usedProducts?.length > 0 || fav.buyList?.length > 0) && (
+                    <div className="mt-3 rounded-2xl bg-stone-50 p-3 text-[13px] text-stone-700">
+                      <span className="font-bold">Продукты: </span>
+                      {[...(fav.usedProducts || []), ...(fav.buyList || [])].join(", ")}
+                    </div>
+                  )}
+
+                  {fav.steps?.length > 0 && (
+                    <ol className="mt-3.5 space-y-2 border-t border-stone-100 pt-3">
+                      {fav.steps.map((st, sIdx) => (
+                        <li key={sIdx} className="flex gap-2.5 text-[14px] text-stone-700">
+                          <span className="font-extrabold text-orange-500">{sIdx + 1}.</span>
+                          <span>{st}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  {fav.tip && (
+                    <p className="mt-3 rounded-xl bg-amber-50 p-2.5 text-[12.5px] text-amber-900">
+                      <span className="font-bold">Совет: </span>
+                      {fav.tip}
+                    </p>
+                  )}
+                </article>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
   );
 }
