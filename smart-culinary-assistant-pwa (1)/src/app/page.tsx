@@ -10,6 +10,7 @@ import {
   CircleHelp,
   Home as HomeIcon,
   Heart,
+  Share2,
   Image as ImageIcon,
   Info,
   Keyboard,
@@ -482,6 +483,30 @@ export default function HomePage() {
       } catch {}
       return updated;
     });
+  };
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleShareBuyList = async (recipe: Recipe) => {
+    const remaining = recipe.buyList.filter(
+      (item) => !checkedBuy[`${recipe.id}:${item}`]
+    );
+    const listToSend = remaining.length > 0 ? remaining : recipe.buyList;
+    const text = `🛒 Список покупок для «${recipe.title}»:\n${listToSend
+      .map((item) => `• ${item}`)
+      .join("\n")}\n\nСобрано в помощнике: ${window.location.origin}`;
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: recipe.title, text });
+        return;
+      } catch {}
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(recipe.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {}
   };
 
   return (
@@ -1061,6 +1086,23 @@ export default function HomePage() {
                                   Нажимайте на продукт, чтобы вычеркнуть его прямо в магазине.
                                 </p>
                               )}
+                                                  <button
+                      type="button"
+                      onClick={() => handleShareBuyList(r)}
+                      className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-[13px] font-bold transition active:scale-98 ${
+                        isHomeExtra
+                          ? "bg-violet-100/80 text-violet-800 hover:bg-violet-100"
+                          : "bg-emerald-100/80 text-emerald-800 hover:bg-emerald-100"
+                      }`}
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      <span>
+                        {copiedId === r.id
+                          ? "Список скопирован!"
+                          : "Отправить список в Telegram / Viber"}
+                      </span>
+                    </button>
+
                             </div>
                           )}
 
