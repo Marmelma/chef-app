@@ -433,6 +433,33 @@ export default function HomePage() {
       loadHistory();
     }
   };
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(display-mode: standalone)").matches) {
+      setIsInstalled(true);
+    }
+    const handler = (e: any) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === "accepted") {
+        setInstallPrompt(null);
+        setIsInstalled(true);
+      }
+    } else {
+      document.getElementById("install-hint")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
     <div className="min-h-dvh">
@@ -454,9 +481,17 @@ export default function HomePage() {
                 {isHome ? "Из того, что уже есть дома" : "Докупить к выбранному продукту"}
               </p>
             </div>
-            <span className="grid h-7 shrink-0 place-items-center rounded-full bg-white px-2 text-[10px] font-extrabold tracking-wide text-stone-500 shadow-sm ring-1 ring-stone-100">
-              PWA
-            </span>
+                     {!isInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2.5 text-[11px] font-bold text-stone-700 shadow-sm active:scale-95"
+            >
+              <Smartphone className="h-3.5 w-3.5 text-orange-500" />
+              <span>На экран</span>
+            </button>
+          )}
+
           </header>
 
           {/* mode switch */}
@@ -1143,15 +1178,15 @@ export default function HomePage() {
             </section>
           )}
 
-          <footer className="mt-8 px-2 text-center">
-            <p className="flex items-start justify-center gap-2 text-[12.5px] leading-relaxed text-stone-400">
-              <Smartphone className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                Это PWA: в браузере нажмите «Поделиться» → «На главный экран» — приложение будет открываться как обычное. Всё удобно делать одной рукой:
-                кнопка анализа всегда внизу.
-              </span>
-            </p>
-          </footer>
+                  <footer id="install-hint" className="mt-8 px-2 text-center">
+          <p className="flex items-start justify-center gap-2 text-[12.5px] leading-relaxed text-stone-400">
+            <Smartphone className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              Чтобы установить ярлык: нажмите в браузере «Поделиться» (или меню) → «На экран Домой» — приложение будет открываться как обычное, а кнопка анализа всегда внизу.
+            </span>
+          </p>
+        </footer>
+
         </div>
 
         {/* sticky thumb-zone CTA */}
