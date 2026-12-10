@@ -1270,8 +1270,7 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-    </div>
-          {favoritesOpen && (
+              {favoritesOpen && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[#FFF7EA]">
           <div className="mx-auto flex w-full max-w-[430px] items-center justify-between border-b border-stone-200/70 bg-white/90 px-4 py-3.5 backdrop-blur">
             <div className="flex items-center gap-2">
@@ -1357,6 +1356,6 @@ export default function HomePage() {
           </div>
         </div>
       )}
-
+</div>
   );
 }
