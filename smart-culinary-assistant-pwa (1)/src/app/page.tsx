@@ -1064,7 +1064,7 @@ export default function HomePage() {
                                           <span
                                             className={`shrink-0 text-[11px] font-bold uppercase ${isHomeExtra ? "text-violet-600" : "text-emerald-600"}`}
                                           >
-                                            взял
+                                            есть
                                           </span>
                                         )}
                                       </button>
